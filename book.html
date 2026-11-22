@@ -1,1 +1,502 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Moe Htet Kyaw - Book Library</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pyidaungsu', 'Myanmar3', 'Noto Sans Myanmar', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
 
+  body {
+    background-color: #050505;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a0a2e, #0f172a);
+    padding: 16px 14px;
+    text-align: center;
+    border-bottom: 1px solid #a855f7;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header h1 {
+    font-size: 18px;
+    color: #FFD700;
+  }
+
+  .books-grid {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding-bottom: 40px;
+  }
+
+  .book-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .book-cover-btn {
+    width: 100%;
+    min-height: 225px;
+    position: relative;
+    border-radius: 4px 12px 12px 4px;
+    background: linear-gradient(145deg, #1a0a2e 0%, #0b0614 55%, #220e3d 100%);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    box-shadow:
+      inset 14px 0 18px -10px rgba(0, 0, 0, 0.88),
+      inset 16px 0 2px -14px rgba(255, 215, 0, 0.35),
+      0 8px 18px rgba(0, 0, 0, 0.75);
+    padding: 12px 10px 10px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .book-cover-btn:active {
+    transform: scale(0.97);
+    border-color: #00E5FF;
+  }
+
+  .book-cover-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255,215,0,0.24), rgba(0,0,0,0.7));
+    border-right: 1px solid rgba(255, 215, 0, 0.22);
+  }
+
+  .book-inner-frame {
+    border: 1px solid rgba(168, 85, 247, 0.55);
+    border-radius: 6px;
+    width: 100%;
+    min-height: 198px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .author-portrait {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px solid #FFD700;
+    background: radial-gradient(circle at 35% 28%, #3b127a, #090512);
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4px;
+  }
+
+  .author-badge-top {
+    font-size: 8px;
+    color: #00E5FF;
+    letter-spacing: 0.6px;
+  }
+
+  .author-name-in-book {
+    font-size: 10px;
+    font-weight: bold;
+    color: #FFD700;
+    line-height: 1.15;
+  }
+
+  .book-cover-title {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #FFD700;
+    line-height: 1.35;
+    word-break: break-word;
+    margin: 6px 0;
+  }
+
+  .book-cover-status {
+    font-size: 10px;
+    color: #00E5FF;
+    border-top: 1px solid rgba(255, 215, 0, 0.25);
+    padding-top: 4px;
+    width: 100%;
+  }
+
+  .book-buttons-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .btn-dl {
+    background: linear-gradient(45deg, #a855f7, #db2777);
+    color: #FFD700;
+    border: none;
+    padding: 8px 4px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .btn-dl.is-done {
+    background: #1e293b;
+    color: #64DD17;
+    border: 1px solid #64DD17;
+  }
+
+  .btn-read {
+    background: linear-gradient(45deg, #0284c7, #00E5FF);
+    color: #050505;
+    border: none;
+    padding: 8px 4px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .btn-read:disabled {
+    background: #1e293b;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  #downloadModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 5, 0.9);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-box {
+    background: #121218;
+    border: 1px solid #FFD700;
+    border-radius: 16px;
+    padding: 24px 18px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+
+  #dlBookName {
+    color: #FFD700;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+
+  #dlStatusText {
+    color: #00E5FF;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+
+  .progress-container {
+    width: 100%;
+    height: 12px;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid #334155;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00E5FF, #a855f7, #FFD700);
+    transition: width 0.2s ease;
+  }
+
+  #dlPercentText {
+    color: #64DD17;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  #errorCardBox {
+    display: none;
+    background: #181024;
+    border: 1px solid #db2777;
+    border-radius: 14px;
+    padding: 18px 14px;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .error-card-title {
+    color: #FFD700;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .error-card-msg {
+    color: #00E5FF;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .error-card-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .btn-retry {
+    background: linear-gradient(45deg, #a855f7, #db2777);
+    color: #FFD700;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .btn-close-err {
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+  <div id="libraryScreen">
+    <div class="header">
+      <h1 id="headerTitle">Moe Htet Kyaw - စာအုပ်စင်</h1>
+    </div>
+    <div class="books-grid" id="booksGridContainer"></div>
+  </div>
+
+  <div id="downloadModal">
+    <div class="modal-box">
+      <div id="dlBookName">စာအုပ်အမည်</div>
+
+      <div id="dlProgressView">
+        <div id="dlStatusText">ဖိုင်ကို ပြင်ဆင်နေသည်...</div>
+        <div class="progress-container">
+          <div class="progress-bar" id="dlProgressBar"></div>
+        </div>
+        <div id="dlPercentText">0%</div>
+      </div>
+
+      <div id="errorCardBox">
+        <div class="error-card-title">သတိပြုရန်</div>
+        <div class="error-card-msg">အင်တာနက် လိုင်းမကောင်းပါသဖြင့် နောက် တစ်ကြိမ် ပြန်၍ ကြိုးစားပါ</div>
+        <div class="error-card-actions">
+          <button type="button" class="btn-retry" onclick="retryCurrentBookDownload()">ပြန်ကြိုးစားမည်</button>
+          <button type="button" class="btn-close-err" onclick="closeDownloadModal()">ပိတ်မည်</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const booksData = [
+    { id: "book_01", title: "ဗေဒင်ပညာ အလွယ်လမ်း", driveFileId: "1dw5cD7MRJ6ihLQ5YXgn45yDgpw9aA-Sn" },
+    { id: "book_02", title: "မိသားစု အိမ်သုံး ဗေဒင်", driveFileId: "1DKhZOPYd1eBRH7Z2eklcpaxjn3sINIkQ" },
+    { id: "book_03", title: "အခြေခံ ဗေဒင် ပတွဲ", driveFileId: "1zJA32mf8mKsM0izil4oIllcwQXfGwNwL" },
+    { id: "book_04", title: "သက်ရောက်ကိန်းနှင့် ယတြာများ", driveFileId: "1RrID50yR0RdT8Rifb-cdrx0ZgrOkSiOl" },
+    { id: "book_05", title: "နာမည်တို့၏ အဓိပ္ပါယ် ဖွင့်ဆိုချက်", driveFileId: "12vVM1agFfbRMoBPwVa-uIGtJSjYAFhZ3" },
+    { id: "book_06", title: "ဂျပန် ရှေးဟောင်း နာမ အက္ခရာ", driveFileId: "1-Wl2XiHEA8580cTE3-qmlEzc_z6itWqF" },
+    { id: "book_07", title: "မဟာဘုက်တော် ရာဇဝင်", driveFileId: "1R1oxaIEjR8bY5KzfZ_obGOu3zqw4eRLF" },
+    { id: "book_08", title: "ဗေဒ ဝိဇ္ဇာ ကျမ်း", driveFileId: "122_BFLT9aCthJoRuxPq6248UIKuw1rCU" },
+    { id: "book_09", title: "မဟာရက်ကြမ်း နှင့် သမားဖြူ", driveFileId: "1GhiJ0kL3mN6oP9qR2sT5uV8wX1yZ4aB" },
+    { id: "book_10", title: "ရက်ယုတ်မာ နှင့် ဝါရမိတ္တု", driveFileId: "1KlmN1oP4qR7sT0uV3wX6yZ9aB2cD5eF" },
+    { id: "book_11", title: "ဓာတ်ရိုက်ဓာတ်ဆင် လမ်းညွှန်", driveFileId: "1OpqR2sT5uV8wX1yZ4aB7cD0eF3gH6jK" },
+    { id: "book_12", title: "အင်းကွပ် နှင့် တုံအင်းကျမ်း", driveFileId: "1StuV3wX6yZ9aB2cD5eF8gH1jK4lM7nP" },
+    { id: "book_13", title: "ယတြာ စီရင်နည်း အပေါင်း", driveFileId: "1WxyZ4aB7cD0eF3gH6jK9lM2nP5qR8sT" },
+    { id: "book_14", title: "ပေစာ အက္ခရာ နှင့် ဝေါဟာရ", driveFileId: "1ZabC5dE8fG1hJ4kL7mN0pQ3rS6tU9vW" },
+    { id: "book_15", title: "မြန်မာ့နက္ခတ် တွက်ချက်မှု", driveFileId: "1DefG6hJ9kL2mN5pQ8rS1tU4vW7xY0zA" },
+    { id: "book_16", title: "ဂန္ဓာရီ ပညာရပ် အနှစ်ချုပ်", driveFileId: "1HijK7lM0nP3qR6sT9uV2wX5yZ8aB1cD" }
+  ];
+
+  let pendingDownloadBook = null;
+
+  function safeStorageGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderBooksGrid() {
+    const headerTitle = document.getElementById('headerTitle');
+    if (headerTitle) {
+      headerTitle.innerText = `Moe Htet Kyaw - စာအုပ်စင် (${booksData.length} အုပ်)`;
+    }
+
+    const container = document.getElementById('booksGridContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    booksData.forEach((book) => {
+      const isDownloaded = checkBookDownloaded(book.id);
+      const savedPage = parseInt(safeStorageGet('last_page_' + book.id));
+      const statusText = (savedPage && savedPage > 0) ? `စာမျက်နှာ ${savedPage}` : (isDownloaded ? `ဒေါင်းပြီး` : `မဒေါင်းရသေး`);
+
+      const item = document.createElement('div');
+      item.className = 'book-item';
+      item.innerHTML = `
+        <button type="button" class="book-cover-btn" onclick="onBookCoverClick('${book.id}')">
+          <div class="book-inner-frame">
+            <div class="author-portrait">
+              <div class="author-badge-top">AUTHOR</div>
+              <div class="author-name-in-book">Moe Htet<br>Kyaw</div>
+            </div>
+            <div class="book-cover-title">${book.title}</div>
+            <div class="book-cover-status">${statusText}</div>
+          </div>
+        </button>
+        <div class="book-buttons-row">
+          <button type="button" class="btn-dl ${isDownloaded ? 'is-done' : ''}" onclick="triggerDownload('${book.id}')">
+            ${isDownloaded ? 'ဒေါင်းပြီး' : 'Download'}
+          </button>
+          <button type="button" class="btn-read" ${isDownloaded ? '' : 'disabled'} onclick="triggerRead('${book.id}')">
+            Read
+          </button>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function checkBookDownloaded(bookId) {
+    try {
+      if (window.AndroidBridge && typeof AndroidBridge.isBookDownloaded === 'function') {
+        return Boolean(AndroidBridge.isBookDownloaded(bookId));
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function onBookCoverClick(bookId) {
+    const book = booksData.find(b => b.id === bookId);
+    if (!book) return;
+    if (checkBookDownloaded(bookId)) {
+      openNativeReader(book);
+    } else {
+      startDownload(book);
+    }
+  }
+
+  function triggerDownload(bookId) {
+    const book = booksData.find(b => b.id === bookId);
+    if (!book) return;
+    startDownload(book);
+  }
+
+  function triggerRead(bookId) {
+    const book = booksData.find(b => b.id === bookId);
+    if (!book) return;
+    if (checkBookDownloaded(bookId)) {
+      openNativeReader(book);
+    }
+  }
+
+  function openNativeReader(book) {
+    if (window.AndroidBridge && typeof AndroidBridge.openNativePdf === 'function') {
+      AndroidBridge.openNativePdf(book.id, book.title);
+    }
+  }
+
+  function startDownload(book) {
+    pendingDownloadBook = book;
+    const modal = document.getElementById('downloadModal');
+    document.getElementById('dlBookName').innerText = book.title;
+    document.getElementById('errorCardBox').style.display = "none";
+    document.getElementById('dlProgressView').style.display = "block";
+    document.getElementById('dlStatusText').innerText = "ဖိုင်ကို ပြင်ဆင်နေသည်...";
+    document.getElementById('dlProgressBar').style.width = "0%";
+    document.getElementById('dlPercentText').innerText = "0%";
+    modal.style.display = "flex";
+
+    const downloadUrl = "https://drive.google.com/uc?export=download&id=" + book.driveFileId;
+
+    try {
+      if (window.AndroidBridge && typeof AndroidBridge.downloadBook === 'function') {
+        AndroidBridge.downloadBook(book.id, downloadUrl);
+      } else {
+        onDownloadError("NO_BRIDGE");
+      }
+    } catch (e) {
+      onDownloadError("ERR");
+    }
+  }
+
+  function updateDownloadProgress(percent) {
+    document.getElementById('dlStatusText').innerText = "ဒေါင်းလုဒ် ဆွဲနေသည်...";
+    document.getElementById('dlProgressBar').style.width = percent + "%";
+    document.getElementById('dlPercentText').innerText = percent + "%";
+  }
+
+  function onDownloadComplete(bookId) {
+    document.getElementById('dlStatusText').innerText = "ဒေါင်းလုဒ် ပြီးစီးပါပြီ";
+    document.getElementById('dlProgressBar').style.width = "100%";
+    document.getElementById('dlPercentText').innerText = "100%";
+
+    setTimeout(() => {
+      document.getElementById('downloadModal').style.display = "none";
+      renderBooksGrid();
+    }, 450);
+  }
+
+  function onDownloadError(code) {
+    document.getElementById('dlProgressView').style.display = "none";
+    document.getElementById('errorCardBox').style.display = "block";
+  }
+
+  function retryCurrentBookDownload() {
+    if (pendingDownloadBook) {
+      startDownload(pendingDownloadBook);
+    }
+  }
+
+  function closeDownloadModal() {
+    document.getElementById('downloadModal').style.display = "none";
+    document.getElementById('errorCardBox').style.display = "none";
+    document.getElementById('dlProgressView').style.display = "block";
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderBooksGrid);
+  } else {
+    renderBooksGrid();
+  }
+</script>
+</body>
+</html>
