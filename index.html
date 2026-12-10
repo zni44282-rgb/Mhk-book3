@@ -358,7 +358,7 @@
 
   <div id="libraryScreen">
     <div class="header">
-      <h1 id="headerTitle">Moe Htet Kyaw - စာအုပ်စင်</h1>
+      <h1 id="headerTitle">Moe Htet Kyaw -လက်ရှိ စာအုပ်</h1>
       <div class="toolbar">
         <input type="search" id="searchInput" class="search-input" placeholder="စာအုပ်အမည် ရှာရန်...">
       </div>
@@ -446,9 +446,9 @@
       const headerTitle = document.getElementById('headerTitle');
       if (!headerTitle) return;
       if (filteredBooks.length === booksData.length) {
-        headerTitle.textContent = `Moe Htet Kyaw - စာအုပ်စင် (${booksData.length} အုပ်)`;
+        headerTitle.textContent = `Moe Htet Kyaw -လက်ရှိ စာအုပ်(${booksData.length} အုပ်)`;
       } else {
-        headerTitle.textContent = `Moe Htet Kyaw - စာအုပ်စင် (${filteredBooks.length} / ${booksData.length} အုပ်)`;
+        headerTitle.textContent = `Moe Htet Kyaw - လက်ရှိ စာအုပ်(${filteredBooks.length} / ${booksData.length} အုပ်)`;
       }
     }
 
