@@ -1,4 +1,4 @@
-const booksData = [
+window.booksData = [
   { id: "book_01", title: "ဗေဒင်ပညာ အလွယ်လမ်း", driveFileId: "1dw5cD7MRJ6ihLQ5YXgn45yDgpw9aA-Sn" },
   { id: "book_02", title: "မိသားစု အိမ်သုံး ဗေဒင်", driveFileId: "1DKhZOPYd1eBRH7Z2eklcpaxjn3sINIkQ" },
   { id: "book_03", title: "အခြေခံ ဗေဒင် ပတွဲ", driveFileId: "1zJA32mf8mKsM0izil4oIllcwQXfGwNwL" },
